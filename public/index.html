@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ar de Coimbra</title>
+<meta name="description" content="Mapa da qualidade do ar e do pólen em Coimbra, por zonas.">
+<meta name="theme-color" content="#0d5c63">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ar de Coimbra">
+<meta property="og:description" content="Mapa da qualidade do ar e do pólen em Coimbra, por zonas, com previsão para os próximos dias.">
+<meta property="og:locale" content="pt_PT">
+<meta name="apple-mobile-web-app-title" content="Ar Coimbra">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#mapa"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0d5c63"/><path d="M6 19c4-4 7 2 11-2s6-3 9-1M6 13c4-4 7 2 11-2s6-3 9-1" stroke="#9ee6d6" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Ar de Coimbra</a>
+  <div class="seg" role="tablist" aria-label="Camada do mapa">
+    <button role="tab" id="l-aqi" aria-selected="true">Ar</button>
+    <button role="tab" id="l-pol" aria-selected="false">Pólen</button>
+  </div>
+</header>
+
+<main>
+<section id="mapa" class="mapwrap">
+  <div id="map" aria-label="Mapa de Coimbra"></div>
+  <div class="chips" id="polchips" hidden></div>
+  <div class="cross" id="cross" hidden aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+  <button class="fab" id="btnReport">Reportar aqui</button>
+  <div class="reportbar" id="reportbar" hidden>
+    <p>Mova o mapa até ao local e diga o que sente no ar:</p>
+    <div class="kinds">
+      <button data-k="polen">Muito pólen</button><button data-k="fumo">Fumo</button><button data-k="poeira">Poeira</button><button data-k="escapes">Escapes / trânsito</button><button data-k="cheiro">Mau cheiro</button>
+    </div>
+    <button class="ghost" id="cancelReport">Cancelar</button>
+  </div>
+</section>
+
+<section class="sheet band" id="zona" aria-live="polite">
+  <div class="loading" id="loading">A carregar dados do ar…</div>
+  <div id="zoneCard" hidden>
+    <div class="zhead">
+      <div>
+        <p class="muted" id="zSub">Zona</p>
+        <h1 id="zName">Coimbra</h1>
+      </div>
+      <div class="big" id="zBig"><span id="zVal">–</span><small id="zLbl"></small></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h2>Poluentes agora</h2>
+        <div id="zPoll" class="rows"></div>
+      </div>
+      <div>
+        <h2>Pólen agora</h2>
+        <div id="zPol" class="rows"></div>
+      </div>
+    </div>
+    <h2>Próximos dias</h2>
+    <div class="days scroll" id="zDays"></div>
+    <p class="src" id="src"></p>
+  </div>
+</section>
+
+<section class="band fb" id="feedback">
+  <h2 class="h">Esta informação foi útil?</h2>
+  <div id="fbForm">
+    <div class="yn"><button id="fbYes">Sim</button><button id="fbNo">Não</button></div>
+    <div id="fbMore" hidden>
+      <label for="fbText">Quer dizer mais alguma coisa? (opcional)</label>
+      <textarea id="fbText" rows="3" maxlength="1000" placeholder="Ex.: hoje senti muito pólen em Celas e o mapa dizia baixo"></textarea>
+      <button class="primary" id="fbSend">Enviar feedback</button>
+    </div>
+  </div>
+  <p class="ok" id="fbDone" hidden>Obrigado! O seu feedback ajuda a melhorar o mapa.</p>
+</section>
+
+<section class="band premium" id="premium">
+  <div class="pcols">
+    <div>
+      <p class="tag">Premium</p>
+      <h2 class="h">Alertas de pólen e ar no seu WhatsApp</h2>
+      <ul class="ticks">
+        <li>Alerta no dia em que o pólen ou a poluição estiverem altos</li>
+        <li>Resumo semanal à segunda-feira com a previsão para Coimbra</li>
+        <li>Escolha os pólenes a que é alérgico</li>
+        <li>Cancele quando quiser</li>
+      </ul>
+      <p class="price"><b id="price">4 €</b> por mês</p>
+    </div>
+    <form id="pForm" novalidate>
+      <label for="pName">Nome</label>
+      <input id="pName" autocomplete="name" maxlength="80" placeholder="O seu nome">
+      <label for="pPhone">Número de telemóvel (WhatsApp)</label>
+      <input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="912 345 678" required>
+      <fieldset><legend>Alertas de pólen de</legend><div class="checks" id="pPrefs"></div></fieldset>
+      <label class="consent"><input type="checkbox" id="pConsent"> <span>Aceito receber mensagens no WhatsApp e que o meu número seja guardado para este serviço. Posso cancelar a qualquer momento.</span></label>
+      <p class="err" id="pErr" role="alert"></p>
+      <button class="primary" id="pSend" type="submit">Subscrever por 4 €/mês</button>
+      <p class="ok" id="pDone" hidden></p>
+    </form>
+  </div>
+</section>
+
+<section class="band donate" id="doar">
+  <h2 class="h">Apoie <span id="dName"></span></h2>
+  <p id="dText"></p>
+  <div class="dact">
+    <a class="primary" id="dLink" href="#" target="_blank" rel="noopener" hidden>Fazer um donativo</a>
+    <div class="copyrow" id="dMbway" hidden><span>MB WAY</span><b></b><button class="ghost">Copiar</button></div>
+    <div class="copyrow" id="dIban" hidden><span>IBAN</span><b></b><button class="ghost">Copiar</button></div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <p>Dados de modelo atmosférico (Copernicus CAMS, via Open-Meteo), com resolução de cerca de 10 km: valores de zonas vizinhas podem ser parecidos. Os reportes no mapa são feitos por utilizadores e desaparecem ao fim de 12 horas. Não substitui aconselhamento médico.</p>
+  <p>Privacidade: guardamos o número de telemóvel apenas para enviar os alertas Premium. Para apagar os seus dados, contacte-nos<a id="contact" class="contact"></a>. As visitas são contadas de forma anónima.</p>
+  <button class="ghost" id="btnInstall" hidden>Instalar a app no telemóvel</button>
+</footer>
+</main>
+
+<nav class="tabbar" aria-label="Secções">
+  <a href="#mapa">Mapa</a><a href="#feedback">Feedback</a><a href="#premium">Premium</a><a href="#doar">Doar</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="/vendor/leaflet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

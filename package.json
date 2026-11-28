@@ -1,0 +1,14 @@
+{
+  "name": "ar-de-coimbra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mapa da qualidade do ar e pólen em Coimbra",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "demo": "node --no-warnings server.js --demo"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

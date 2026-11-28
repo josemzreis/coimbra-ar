@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Ar de Coimbra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1a1c);--card:light-dark(#f2f6f5,#16262a);--ink:light-dark(#10232a,#e8f1ef);--mut:light-dark(#5a6d70,#9db1b2);--line:light-dark(#dbe5e3,#24393d);--teal:#0d5c63;--acc:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:14px max(4vw,16px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{font-size:18px}
+main{padding:20px max(4vw,16px);max-width:1200px;margin:auto}
+h2{font-size:18px;margin:28px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi span{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.kpi b{font-size:clamp(26px,5vw,34px);font-weight:800;line-height:1.2}
+.kpi small{display:block;color:var(--mut)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:160px;background:var(--card);border-radius:14px;padding:14px 10px 26px;position:relative}
+.chart div{flex:1;background:var(--teal);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.chart div em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);font-style:normal;white-space:nowrap}
+.chart .empty{color:var(--mut);align-self:center;margin:auto;background:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--line)}
+.pill.ativo,.pill.enviado{background:#50ccaa;color:#10232a}.pill.pendente,.pill.pagamento{background:#f0e641;color:#10232a}.pill.erro{background:#ff5050;color:#fff}
+button,a.btn,select,input{font:inherit;color:inherit}
+button,a.btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:600;text-decoration:none;display:inline-block;cursor:pointer;min-height:40px}
+header a.btn{color:#fff;border-color:rgba(255,255,255,.4);background:none}
+select{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.login{max-width:360px;margin:12vh auto;padding:0 16px}
+.login input{width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:8px 0}
+.primary{background:var(--acc);border:0;color:#1a0d00}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;margin:10px 0}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
+.bar i{background:#50ccaa}.bar u{background:#ff5050}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l)': ';color:var(--mut);font-weight:600}}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h1>Painel Ar de Coimbra</h1>
+  <form id="lf"><label for="pw">Palavra-passe de administrador</label><input id="pw" type="password" autocomplete="current-password"><button class="primary" type="submit">Entrar</button><p id="lerr" style="color:#d7263d"></p></form>
+</div>
+<div id="app" hidden>
+<header><b>Painel · Ar de Coimbra</b><span><button id="reload" class="btn" style="color:#fff;background:none;border-color:rgba(255,255,255,.4)">Atualizar</button> <a class="btn" href="/">Ver app</a></span></header>
+<main>
+  <div id="warn"></div>
+  <h2>Visitas</h2>
+  <div class="kpis" id="kv"></div>
+  <h2>Visitantes únicos por dia (últimos 30 dias)</h2>
+  <div class="chart" id="chart"></div>
+  <div class="actions"><a class="btn" href="/api/admin/visits.csv">Exportar visitas (CSV)</a></div>
+
+  <h2>Feedback</h2>
+  <div id="fbk"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Útil?</th><th>Comentário</th><th>Zona</th></tr></thead><tbody id="fbt"></tbody></table></div>
+  <div class="actions"><a class="btn" href="/api/admin/feedback.csv">Exportar feedback (CSV)</a></div>
+
+  <h2>Subscritores Premium (números de telemóvel)</h2>
+  <div class="kpis" id="ks"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Telemóvel</th><th>Estado</th><th>Pólenes</th><th>Registo</th><th></th></tr></thead><tbody id="st"></tbody></table></div>
+  <div class="actions"><a class="btn" href="/api/admin/subscribers.csv">Exportar números (CSV)</a><button id="test">Enviar mensagem de teste aos ativos</button></div>
+
+  <h2>Outros números</h2>
+  <div class="kpis" id="ko"></div>
+
+  <h2>Mensagens WhatsApp (últimas 30)</h2>
+  <p id="lastAlert" style="color:var(--mut)"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Para</th><th>Tipo</th><th>Estado</th><th>Texto</th></tr></thead><tbody id="ot"></tbody></table></div>
+</main>
+</div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = (t) => t ? new Date(t).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const kpi = (l, v, s = '') => `<div class="kpi"><span>${l}</span><b>${esc(v)}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+const PN = { grass_pollen: 'Gramíneas', olive_pollen: 'Oliveira', birch_pollen: 'Bétula', alder_pollen: 'Amieiro', mugwort_pollen: 'Artemísia', ragweed_pollen: 'Ambrósia' };
+async function post(u, b) { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; }
+
+async function load() {
+  const r = await fetch('/api/admin/stats');
+  if (r.status === 401) { $('#login').hidden = false; $('#app').hidden = true; return; }
+  const s = await r.json();
+  $('#login').hidden = true; $('#app').hidden = false;
+  const w = [];
+  if (s.storage === 'temporária') w.push('Base de dados temporária: o Turso não está ligado (TURSO_DATABASE_URL e TURSO_AUTH_TOKEN). Na Vercel, tudo o que for guardado agora perde-se. Ligue o Turso antes de divulgar a app.');
+  if (!s.cron) w.push('Alertas automáticos desligados: defina CRON_SECRET nas variáveis de ambiente da Vercel e faça um novo deploy.');
+  if (!s.payments) w.push('Pagamentos ainda não ligados (STRIPE_PAYMENT_LINK). Até lá, as pessoas ficam como "pagamento pendente" e pode ativá-las à mão.');
+  if (!s.whatsapp) w.push('WhatsApp ainda não ligado (WHATSAPP_TOKEN e WHATSAPP_PHONE_NUMBER_ID). As mensagens ficam guardadas na lista abaixo sem serem enviadas.');
+  $('#warn').innerHTML = w.map((t) => `<p class="note">${esc(t)}</p>`).join('');
+  const v = s.visits;
+  $('#kv').innerHTML = kpi('Visitantes únicos (total)', v.unique) + kpi('Visitas (total)', v.total) + kpi('Hoje', v.uniqueToday, `${v.today} visitas`) + kpi('Últimos 7 dias', v.last7, 'visitantes únicos') + kpi('No telemóvel', (v.mobilePct ?? 0) + '%') + kpi('Usam como app instalada', v.installed);
+  const max = Math.max(1, ...s.daily.map((d) => d.uniq));
+  $('#chart').innerHTML = s.daily.length ? s.daily.map((d, i) => `<div style="height:${(d.uniq / max) * 100}%" title="${esc(d.day)}: ${d.uniq} únicos, ${d.visits} visitas">${i % Math.ceil(s.daily.length / 6) === 0 ? `<em>${esc(d.day.slice(8))}/${esc(d.day.slice(5, 7))}</em>` : ''}</div>`).join('') : '<p class="empty">Ainda sem visitas</p>';
+  const f = s.feedback, yn = f.yes + f.no;
+  $('#fbk').innerHTML = `<div class="kpis">${kpi('Respostas', f.total)}${kpi('Acharam útil', yn ? Math.round(100 * f.yes / yn) + '%' : '–', `${f.yes} sim · ${f.no} não`)}</div>${yn ? `<div class="bar"><i style="width:${100 * f.yes / yn}%"></i><u style="width:${100 * f.no / yn}%"></u></div>` : ''}`;
+  $('#fbt').innerHTML = f.recent.map((x) => `<tr><td data-l="Data">${dt(x.ts)}</td><td data-l="Útil?">${x.useful === 1 ? 'Sim' : x.useful === 0 ? 'Não' : '–'}</td><td data-l="Comentário">${esc(x.comment)}</td><td data-l="Zona">${esc(x.zone)}</td></tr>`).join('') || '<tr><td colspan="4">Ainda sem feedback</td></tr>';
+  const sb = s.subs;
+  $('#ks').innerHTML = kpi('Registados', sb.total) + kpi('Ativos (a pagar)', sb.active, `≈ ${sb.active * (s.price || 0)} €/mês`) + kpi('Pagamento pendente', sb.pending);
+  $('#st').innerHTML = sb.list.map((x) => { let p = []; try { p = JSON.parse(x.prefs || '[]'); } catch {} return `<tr><td data-l="Nome">${esc(x.name) || '–'}</td><td data-l="Telemóvel"><a href="https://wa.me/${esc(x.phone.replace('+', ''))}" target="_blank" rel="noopener">${esc(x.phone)}</a></td><td data-l="Estado"><span class="pill ${esc(x.status.split(' ')[0])}">${esc(x.status)}</span></td><td data-l="Pólenes">${esc(p.map((k) => PN[k] || k).join(', ') || 'todos')}</td><td data-l="Registo">${dt(x.ts)}</td><td><select data-id="${x.id}" aria-label="Mudar estado"><option value="">Mudar…</option><option value="ativo">Ativar</option><option value="pagamento pendente">Pendente</option><option value="cancelado">Cancelar</option><option value="apagar">Apagar</option></select></td></tr>`; }).join('') || '<tr><td colspan="6">Ainda sem subscritores</td></tr>';
+  const ev = Object.fromEntries(s.events.map((e) => [e.kind, e.n]));
+  $('#ko').innerHTML = kpi('Cliques em doar', ev.doacao_clique || 0) + kpi('Viram o Premium', ev.premium_aberto || 0, sb.total && ev.premium_aberto ? `${Math.min(100, Math.round(100 * sb.total / ev.premium_aberto))}% registaram-se` : '') + kpi('Reportes (12 h)', s.reports.last12h, `${s.reports.total} no total`) + kpi('Instalaram a app', ev.instalar || 0);
+  $('#lastAlert').textContent = s.lastAlert ? `Última verificação de alertas: ${s.lastAlert.split('-').reverse().join('/')}` : 'Os alertas ainda não foram verificados (só acontece quando há subscritores ativos).';
+  $('#ot').innerHTML =s.outbox.map((o) => `<tr><td data-l="Data">${dt(o.ts)}</td><td data-l="Para">${esc(o.phone)}</td><td data-l="Tipo">${esc(o.kind)}</td><td data-l="Estado"><span class="pill ${esc(o.status.split(' ')[0])}" title="${esc(o.error)}">${esc(o.status)}</span></td><td data-l="Texto">${esc(o.text)}</td></tr>`).join('') || '<tr><td colspan="5">Ainda sem mensagens</td></tr>';
+}
+$('#lf').onsubmit = async (e) => { e.preventDefault(); try { await post('/api/admin/login', { password: $('#pw').value }); load(); } catch (err) { $('#lerr').textContent = err.message; } };
+$('#reload').onclick = load;
+$('#st').onchange = async (e) => {
+  const sel = e.target.closest('select'); if (!sel || !sel.value) return;
+  const del = sel.value === 'apagar';
+  try { await post('/api/admin/subscriber', { id: sel.dataset.id, status: del ? 'cancelado' : sel.value, delete: del }); load(); } catch (err) { alert(err.message); }
+};
+$('#test').onclick = async () => { try { const r = await post('/api/admin/test-message'); $('#test').textContent = `Enviado a ${r.sent}`; load(); } catch (err) { $('#test').textContent = err.message; } };
+load();
+setInterval(load, 60e3);
+}
+</script>
+</body>
+</html>
