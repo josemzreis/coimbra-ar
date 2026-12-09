@@ -167,12 +167,6 @@ $('#pForm').onsubmit = async (e) => {
 const showPDone = (t) => { const d = $('#pDone'); d.textContent = t; d.hidden = false; $('#pSend').hidden = true; };
 if (new URLSearchParams(location.search).get('pago') === '1') { showPDone('Pagamento recebido. Vai receber uma mensagem de boas-vindas no WhatsApp.'); setTimeout(() => $('#premium').scrollIntoView(), 400); }
 
-// ----- doação -----
-const copyRow = (sel, val) => {
-  if (!val) return; const row = $(sel); row.hidden = false; row.querySelector('b').textContent = val;
-  row.querySelector('button').onclick = async () => { try { await navigator.clipboard.writeText(val.replace(/\s/g, '')); toast('Copiado'); } catch { toast('Copie manualmente: ' + val); } api('/api/event', { kind: 'doacao_clique' }).catch(() => {}); };
-};
-
 // ----- instalar como app -----
 let deferred = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('#btnInstall').hidden = false; });
@@ -183,13 +177,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 (async () => {
   try {
     CFG = await api('/api/config');
-    $('#price').textContent = CFG.price + ' €';
-    $('#pSend').textContent = `Subscrever por ${CFG.price} €/mês`;
-    const d = CFG.donation;
-    $('#dName').textContent = d.name;
-    $('#dText').textContent = d.text || 'Ajude a associação a continuar o seu trabalho. Qualquer valor conta.';
-    if (d.url && /^https:\/\//.test(d.url)) { const l = $('#dLink'); l.href = d.url; l.hidden = false; l.onclick = () => api('/api/event', { kind: 'doacao_clique' }).catch(() => {}); }
-    copyRow('#dMbway', d.mbway); copyRow('#dIban', d.iban);
+    const price = Number(CFG.price).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    $('#price').textContent = price;
+    $('#pSend').textContent = `Subscrever por ${price}/mês`;
     if (CFG.contact) { const a = $('#contact'); a.href = 'mailto:' + CFG.contact; a.textContent = CFG.contact; }
   } catch {}
   buildChips(); drawLegend();

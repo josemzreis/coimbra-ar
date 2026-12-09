@@ -1,6 +1,6 @@
 # Ar de Coimbra
 
-Web app (PWA) com o mapa da qualidade do ar e do pólen em Coimbra, por zonas. Inclui reportes dos utilizadores (estilo Waze), feedback, doação, Premium por WhatsApp (4 €/mês) e um painel com estatísticas.
+Web app (PWA) com o mapa da qualidade do ar e do pólen em Coimbra, por zonas. Inclui reportes dos utilizadores (estilo Waze), feedback, Premium por WhatsApp (1,50 €/mês) e um painel com estatísticas.
 
 - App: `/`
 - Painel de administração: `/admin` (visitas, feedback, números de telemóvel, exportação CSV)
@@ -24,7 +24,6 @@ Para usar dados reais: `cp .env.example .env`, preencher e depois `npm start`.
 | Camadas | "Ar" mostra o índice europeu de qualidade do ar (PM2,5, PM10, NO₂, ozono). "Pólen" mostra gramíneas, oliveira, bétula, amieiro, artemísia e ambrósia. |
 | Reportar | Os utilizadores marcam no mapa pólen, fumo, poeira, escapes ou mau cheiro. Os reportes ficam visíveis durante 12 horas. |
 | Feedback | Respostas "Útil? Sim/Não" e comentário opcional. |
-| Doação | Botão para um link de doação, número MB WAY e IBAN, com botão de copiar. Os cliques são contados. |
 | Premium | Pede o nome, o telemóvel, os pólenes de interesse e o consentimento, e depois abre o pagamento no Stripe. |
 | Alertas | Todos os dias às 8h há um alerta, se o pólen estiver alto ou o ar fraco. À segunda-feira às 9h é enviado o resumo semanal. |
 | Painel | Visitantes únicos, visitas por dia, % em telemóvel, quem instalou a app, feedback, subscritores com número, mensagens enviadas e exportação CSV. |
@@ -37,7 +36,7 @@ Na Vercel, os ficheiros de `public/` são servidos pela CDN e a API corre como f
 2. **Vercel:** em vercel.com → *Add New… → Project* → importe o repositório. Não mude nada nas definições de build: o `vercel.json` já trata de tudo.
 3. **Turso:** no projeto da Vercel → *Storage* (ou *Integrations*) → *Turso* → criar uma base de dados na região **Irlanda (eu-west-1)**, a mesma onde correm as funções (`dub1` no `vercel.json`). A integração preenche `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN`. As tabelas são criadas sozinhas no primeiro pedido.
    - Sem a integração: crie a base em turso.tech, e copie o URL (`libsql://…`) e um token para essas duas variáveis.
-4. **Variáveis de ambiente** (*Settings → Environment Variables*): pelo menos `ADMIN_PASSWORD`, `APP_SECRET`, `CRON_SECRET` e `CONTACT_EMAIL`. As restantes (Stripe, WhatsApp, doação) estão no `.env.example`. **Depois de mudar variáveis, faça *Redeploy*.**
+4. **Variáveis de ambiente** (*Settings → Environment Variables*): pelo menos `ADMIN_PASSWORD`, `APP_SECRET`, `CRON_SECRET` e `CONTACT_EMAIL`. As restantes (Stripe, WhatsApp) estão no `.env.example`. **Depois de mudar variáveis, faça *Redeploy*.**
 5. **Verificar:** abra `/admin`. Se aparecer o aviso "Base de dados temporária" ou "Alertas automáticos desligados", falta o passo 3 ou o `CRON_SECRET`.
 6. **Domínio (opcional):** *Settings → Domains*. Atualize depois o redirecionamento do Stripe e o URL do webhook.
 
@@ -54,7 +53,7 @@ Precisa de HTTPS para a app ser instalável no telemóvel e para a localização
 
 ## Ligar os pagamentos (Stripe)
 
-1. Em stripe.com, crie um produto "Ar de Coimbra Premium" com preço recorrente de 4 €/mês.
+1. Em stripe.com, crie um produto "Ar de Coimbra Premium" com preço recorrente de 1,50 €/mês.
 2. Crie um **Payment Link** e, em "After payment", defina o redirecionamento para `https://O-SEU-DOMINIO/?pago=1`. Ative MB WAY e cartão.
 3. Ponha o link em `STRIPE_PAYMENT_LINK`.
 4. Em Developers → Webhooks, adicione o endpoint `https://O-SEU-DOMINIO/api/stripe-webhook` com os eventos `checkout.session.completed` e `customer.subscription.deleted`, e copie o segredo para `STRIPE_WEBHOOK_SECRET`.
